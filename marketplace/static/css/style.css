@@ -1,0 +1,289 @@
+/* Basic CSS for marketplace */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa;
+}
+
+.product-card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.favorite-btn {
+    transition: all 0.2s ease-in-out;
+}
+
+.favorite-btn:hover {
+    transform: scale(1.05);
+}
+
+.jumbotron {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 15px;
+    padding: 2rem 1rem;
+}
+
+.jumbotron h1 {
+    font-weight: 300;
+}
+
+.card-img-top {
+    transition: transform 0.3s ease;
+    height: 200px;
+    object-fit: cover;
+}
+
+.card:hover .card-img-top {
+    transform: scale(1.05);
+}
+
+.sticky-top {
+    z-index: 1020;
+}
+
+.navbar-brand {
+    font-weight: bold;
+}
+
+.alert {
+    border-radius: 0.5rem;
+}
+
+/* Стили для бейджа избранного */
+.favorite-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 10;
+}
+
+/* Анимация для сердца */
+.heart-animation {
+    transition: all 0.3s ease;
+}
+
+.heart-animation:hover {
+    transform: scale(1.2);
+}
+
+/* Стили для карточек избранных товаров */
+.favorite-card {
+    border: 2px solid #dc3545;
+    box-shadow: 0 4px 15px rgba(220, 53, 69, 0.2);
+}
+
+.favorite-card .card-header {
+    background-color: rgba(220, 53, 69, 0.1);
+}
+
+/* Анимации для избранного */
+.favorite-badge {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Стили для чекбокса избранного */
+.form-check-input:checked {
+    background-color: #dc3545;
+    border-color: #dc3545;
+}
+
+.form-check-input:focus {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+}
+
+/* Стили для корзины */
+.cart-badge {
+    animation: bounce 0.5s;
+}
+
+@keyframes bounce {
+    0%, 20%, 60%, 100% {
+        transform: translateY(0);
+    }
+    40% {
+        transform: translateY(-5px);
+    }
+    80% {
+        transform: translateY(-2px);
+    }
+}
+
+/* Стили для таблицы корзины */
+.table-hover tbody tr:hover {
+    background-color: rgba(25, 135, 84, 0.075);
+}
+
+/* Стили для кнопок количества */
+.input-group {
+    max-width: 140px;
+}
+
+.quantity-input {
+    appearance: textfield;
+}
+
+.quantity-input::-webkit-outer-spin-button,
+.quantity-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Стили для бейджей корзины и избранного */
+.position-absolute.top-0.start-0 {
+    z-index: 5;
+}
+
+.position-absolute.top-0.end-0 {
+    z-index: 5;
+}
+
+.badge.bg-warning {
+    font-size: 0.7em;
+    padding: 0.4em 0.6em;
+}
+
+/* Анимации для бейджей */
+.badge {
+    transition: all 0.3s ease;
+}
+
+.badge:hover {
+    transform: scale(1.05);
+}
+
+/* Стили для карточек с товарами в корзине */
+.cart-card {
+    border-left: 4px solid #ffc107;
+}
+
+/* Стили для кнопок корзины */
+.btn-group .btn {
+    border-radius: 0;
+}
+
+.btn-group .btn:first-child {
+    border-top-left-radius: 0.375rem;
+    border-bottom-left-radius: 0.375rem;
+}
+
+.btn-group .btn:last-child {
+    border-top-right-radius: 0.375rem;
+    border-bottom-right-radius: 0.375rem;
+}
+
+/* Адаптивность для мобильных устройств */
+@media (max-width: 768px) {
+    .badge.bg-warning {
+        font-size: 0.6em;
+        padding: 0.3em 0.5em;
+    }
+    
+    .btn-group {
+        flex-direction: column;
+    }
+    
+    .btn-group .btn {
+        border-radius: 0.375rem;
+        margin-bottom: 0.25rem;
+    }
+    
+    .btn-group .btn:first-child {
+        border-radius: 0.375rem;
+    }
+    
+    .btn-group .btn:last-child {
+        border-radius: 0.375rem;
+        margin-bottom: 0;
+    }
+}
+
+/* Стили для корзины */
+.cart-item {
+    transition: all 0.3s ease;
+}
+
+.cart-item:hover {
+    background-color: rgba(0, 0, 0, 0.02);
+}
+
+.quantity-input {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+}
+
+.quantity-input:focus {
+    background-color: #fff;
+    box-shadow: none;
+}
+
+/* Анимации для кнопок корзины */
+.increase-btn, .decrease-btn {
+    transition: all 0.2s ease;
+}
+
+.increase-btn:hover, .decrease-btn:hover {
+    transform: scale(1.1);
+}
+
+.add-more-btn {
+    transition: all 0.2s ease;
+}
+
+.add-more-btn:hover {
+    color: #0d6efd !important;
+}
+
+.remove-btn {
+    transition: all 0.2s ease;
+}
+
+.remove-btn:hover {
+    transform: scale(1.1);
+    background-color: #dc3545;
+    color: white;
+}
+
+/* Стили для уведомлений */
+.alert.position-fixed {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border: none;
+}
+
+/* Адаптивность для мобильных устройств */
+@media (max-width: 768px) {
+    .cart-item .row > div {
+        margin-bottom: 1rem;
+    }
+    
+    .cart-item .row > div:last-child {
+        margin-bottom: 0;
+    }
+    
+    .input-group {
+        justify-content: center;
+    }
+    
+    .card-header .row {
+        display: none;
+    }
+}

@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="jumbotron bg-light p-5 rounded mb-5">
+    <h1 class="display-4">Добро пожаловать в Маркетплейс!</h1>
+    <p class="lead">Покупайте и продавайте товары в одном месте.</p>
+    
+    {% if not current_user.is_authenticated %}
+        <hr class="my-4">
+        <p>Присоединяйтесь к нашему сообществу.</p>
+        <a class="btn btn-primary btn-lg me-2" href="{{ url_for('register') }}">Начать</a>
+        <a class="btn btn-outline-primary btn-lg" href="{{ url_for('products') }}">Смотреть товары</a>
+    {% else %}
+        <hr class="my-4">
+        <a class="btn btn-primary btn-lg me-2" href="{{ url_for('products') }}">Смотреть все товары</a>
+        {% if current_user.role == 'seller' %}
+            <a class="btn btn-success btn-lg" href="{{ url_for('add_product') }}">Добавить товар</a>
+        {% endif %}
+    {% endif %}
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-box fa-2x text-primary mb-2"></i>
+                <h3>{{ total_products }}</h3>
+                <p class="text-muted">Всего товаров</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-users fa-2x text-success mb-2"></i>
+                <h3>{{ total_users }}</h3>
+                <p class="text-muted">Пользователей</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-heart fa-2x text-danger mb-2"></i>
+                <h3>{{ favorite_product_ids|length }}</h3>
+                <p class="text-muted">В избранном</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="mb-4">Последние товары</h2>
+<div class="row">
+    {% for product in products %}
+        <div class="col-md-3 mb-4">
+            <div class="card h-100 product-card">
+                {% if current_user.is_authenticated and product.id in favorite_product_ids %}
+                    <div class="position-absolute top-0 end-0 m-2">
+                        <span class="badge bg-danger">
+                            <i class="fas fa-heart"></i> В избранном
+                        </span>
+                    </div>
+                {% endif %}
+                
+                {% if product.image_url %}
+                    <img src="{{ url_for('static', filename=product.image_url) }}" 
+                         class="card-img-top" 
+                         alt="{{ product.name }}" 
+                         style="height: 200px; object-fit: cover;">
+                {% else %}
+                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
+                         style="height: 200px;">
+                        <span class="text-muted">Нет изображения</span>
+                    </div>
+                {% endif %}
+                
+                <div class="card-body">
+                    <h5 class="card-title">{{ product.name }}</h5>
+                    <p class="card-text text-primary">{{ product.price }} руб.</p>
+                    <p class="card-text">
+                        <small class="text-muted">{{ product.category }}</small>
+                    </p>
+                    <p class="card-text small text-muted">
+                        {{ product.description[:80] }}{% if product.description|length > 80 %}...{% endif %}
+                    </p>
+                </div>
+                
+                <div class="card-footer">
+                    <a href="{{ url_for('product_detail', product_id=product.id) }}" 
+                       class="btn btn-outline-primary btn-sm w-100 mb-2">
+                        Подробнее
+                    </a>
+                    
+                    <div class="d-grid gap-2">
+                        {% if current_user.is_authenticated %}
+                            {% if product.id in favorite_product_ids %}
+                                <a href="{{ url_for('remove_from_favorite', product_id=product.id) }}" 
+                                   class="btn btn-danger btn-sm favorite-ajax-btn"
+                                   data-product-id="{{ product.id }}">
+                                    <i class="fas fa-heart-broken"></i> Удалить
+                                </a>
+                            {% else %}
+                                <a href="{{ url_for('add_to_favorite', product_id=product.id) }}" 
+                                   class="btn btn-outline-danger btn-sm favorite-ajax-btn"
+                                   data-product-id="{{ product.id }}">
+                                    <i class="fas fa-heart"></i> В избранное
+                                </a>
+                            {% endif %}
+                        {% else %}
+                            <a href="{{ url_for('login') }}" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-heart"></i> Войдите
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <h4 class="text-muted">Пока нет товаров</h4>
+                <p class="text-muted">Будьте первым, кто добавит товар!</p>
+                {% if current_user.is_authenticated and current_user.role == 'seller' %}
+                    <a href="{{ url_for('add_product') }}" class="btn btn-primary">Добавить товар</a>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

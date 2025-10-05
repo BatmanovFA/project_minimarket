@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+
+{% block title %}Каталог товаров - Маркетплейс{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="card sticky-top" style="top: 20px;">
+            <div class="card-header">
+                <h5 class="mb-0">Фильтры</h5>
+            </div>
+            <div class="card-body">
+                <form method="GET" id="filter-form">
+                    <div class="mb-3">
+                        <label for="search" class="form-label">Поиск</label>
+                        <input type="text" class="form-control" id="search" name="search" 
+                               value="{{ search_query }}" placeholder="Название или описание">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="sort" class="form-label">Сортировка</label>
+                        <select class="form-select" id="sort" name="sort">
+                            <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Сначала новые</option>
+                            <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Цена по возрастанию</option>
+                            <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Цена по убыванию</option>
+                            <option value="name" {% if sort == 'name' %}selected{% endif %}>По названию</option>
+                        </select>
+                    </div>
+                    
+                    {% if current_user.is_authenticated %}
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="only_favorites" 
+                                   name="only_favorites" value="1" 
+                                   {% if only_favorites %}checked{% endif %}>
+                            <label class="form-check-label" for="only_favorites">
+                                <i class="fas fa-heart text-danger"></i> Только избранные
+                            </label>
+                        </div>
+                        <small class="form-text text-muted">
+                            Показать только товары в вашем избранном
+                        </small>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <label for="category" class="form-label">Категория</label>
+                        <select class="form-select" id="category" name="category">
+                            <option value="">Все категории</option>
+                            {% for category in categories %}
+                                <option value="{{ category }}" 
+                                        {% if selected_category == category %}selected{% endif %}>
+                                    {{ category }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Цена</label>
+                        <div class="row">
+                            <div class="col-6">
+                                <input type="number" class="form-control" name="min_price" 
+                                       value="{{ min_price }}" placeholder="От" min="0" step="0.01">
+                            </div>
+                            <div class="col-6">
+                                <input type="number" class="form-control" name="max_price" 
+                                       value="{{ max_price }}" placeholder="До" min="0" step="0.01">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Применить фильтры</button>
+                        <a href="{{ url_for('products') }}" class="btn btn-outline-secondary">Сбросить</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2>
+                    {% if only_favorites %}
+                        <i class="fas fa-heart text-danger"></i> Избранные товары
+                    {% else %}
+                        Каталог товаров
+                    {% endif %}
+                </h2>
+                {% if only_favorites %}
+                    <p class="text-muted mb-0">Только товары, которые вы добавили в избранное</p>
+                {% endif %}
+            </div>
+            <span class="text-muted">Найдено: {{ products.total }} товаров</span>
+        </div>
+        
+        {% if not current_user.is_authenticated and only_favorites %}
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                Чтобы видеть избранные товары, <a href="{{ url_for('login') }}">войдите в систему</a>.
+            </div>
+        {% endif %}
+        
+        {% if products.items %}
+            <div class="row">
+                {% for product in products.items %}
+                    <div class="col-lg-4 col-md-6 mb-4">
+                        <div class="card h-100 product-card {% if product.id in favorite_product_ids %}favorite-card{% endif %}">
+                            
+                            {% if current_user.is_authenticated and product.id in favorite_product_ids %}
+                                <div class="position-absolute top-0 end-0 m-2">
+                                    <span class="badge bg-danger">
+                                        <i class="fas fa-heart"></i> В избранном
+                                    </span>
+                                </div>
+                            {% endif %}
+                            
+                            {% if product.image_url %}
+                                <img src="{{ url_for('static', filename=product.image_url) }}" 
+                                     class="card-img-top" 
+                                     alt="{{ product.name }}"
+                                     style="height: 200px; object-fit: cover;">
+                            {% else %}
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
+                                     style="height: 200px;">
+                                    <span class="text-muted">Нет изображения</span>
+                                </div>
+                            {% endif %}
+                            
+                            <div class="card-body">
+                                <h5 class="card-title">{{ product.name }}</h5>
+                                <p class="card-text text-muted small">
+                                    {{ product.description[:100] }}{% if product.description|length > 100 %}...{% endif %}
+                                </p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <strong class="text-primary">{{ product.price }} руб.</strong>
+                                    <span class="badge bg-secondary">{{ product.category }}</span>
+                                </div>
+                                <small class="text-muted d-block mt-1">
+                                    Продавец: {{ product.author.username }}
+                                </small>
+                            </div>
+                            
+                            <div class="card-footer">
+                                <div class="d-grid gap-2">
+                                    <a href="{{ url_for('product_detail', product_id=product.id) }}" 
+                                       class="btn btn-outline-primary btn-sm">
+                                        Подробнее
+                                    </a>
+                                    
+                                    <div class="btn-group w-100" role="group">
+                                        {% if current_user.is_authenticated %}
+                                            {% if product.id in favorite_product_ids %}
+                                                <a href="{{ url_for('remove_from_favorite', product_id=product.id) }}" 
+                                                   class="btn btn-danger btn-sm favorite-ajax-btn"
+                                                   data-product-id="{{ product.id }}"
+                                                   title="Удалить из избранного">
+                                                    <i class="fas fa-heart-broken"></i>
+                                                </a>
+                                            {% else %}
+                                                <a href="{{ url_for('add_to_favorite', product_id=product.id) }}" 
+                                                   class="btn btn-outline-danger btn-sm favorite-ajax-btn"
+                                                   data-product-id="{{ product.id }}"
+                                                   title="Добавить в избранное">
+                                                    <i class="fas fa-heart"></i>
+                                                </a>
+                                            {% endif %}
+                                        {% else %}
+                                            <a href="{{ url_for('login') }}" class="btn btn-outline-secondary btn-sm w-100">
+                                                <i class="fas fa-heart"></i> Войдите
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            
+            {% if products.pages > 1 %}
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center">
+                    {% if products.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('products', page=products.prev_num, category=selected_category, min_price=min_price, max_price=max_price, search=search_query, sort=sort, only_favorites=only_favorites) }}">Назад</a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for page_num in products.iter_pages(left_edge=2, left_current=2, right_current=3, right_edge=2) %}
+                        {% if page_num %}
+                            <li class="page-item {% if page_num == products.page %}active{% endif %}">
+                                <a class="page-link" href="{{ url_for('products', page=page_num, category=selected_category, min_price=min_price, max_price=max_price, search=search_query, sort=sort, only_favorites=only_favorites) }}">{{ page_num }}</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if products.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('products', page=products.next_num, category=selected_category, min_price=min_price, max_price=max_price, search=search_query, sort=sort, only_favorites=only_favorites) }}">Вперед</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+            
+        {% else %}
+            <div class="text-center py-5">
+                {% if only_favorites %}
+                    <i class="fas fa-heart fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted">Нет избранных товаров</h4>
+                    <p class="text-muted">Добавьте товары в избранное, чтобы увидеть их здесь</p>
+                    <a href="{{ url_for('products') }}" class="btn btn-primary me-2">Смотреть все товары</a>
+                {% else %}
+                    <h4 class="text-muted">Товары не найдены</h4>
+                    <p class="text-muted">Попробуйте изменить параметры фильтрации</p>
+                    <a href="{{ url_for('products') }}" class="btn btn-primary">Сбросить фильтры</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
