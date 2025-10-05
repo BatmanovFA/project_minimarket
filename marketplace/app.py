@@ -47,7 +47,7 @@ def log_user_action(action_type, product_id):
                 action_type='view'
             ).order_by(UserActionHistory.timestamp.desc()).first()
             
-            if recent_action and (datetime.utcnow() - recent_action.timestamp).seconds < 300:  # 5 минут
+            if recent_action and (datetime.utcnow() - recent_action.timestamp).seconds < 300: 
                 return
         
         action = UserActionHistory(
@@ -228,7 +228,7 @@ def edit_product(product_id):
         
         if form.image.data and form.image.data.filename != '':
             if product.image_url:
-                old_image_path = os.path.join('static', product.image_url)
+                old_image_path = os.path.join('marketplace/static', product.image_url)
                 if os.path.exists(old_image_path):
                     os.remove(old_image_path)
             product.image_url = save_image(form.image.data)
@@ -258,7 +258,7 @@ def delete_product(product_id):
     UserActionHistory.query.filter_by(product_id=product_id).delete()
     
     if product.image_url:
-        image_path = os.path.join('static', product.image_url)
+        image_path = os.path.join('marketplace/static', product.image_url)
         if os.path.exists(image_path):
             os.remove(image_path)
     
@@ -311,18 +311,14 @@ def products():
     else:
         query = query.order_by(Product.created_at.desc())
     
-    # Пагинация
     products_pagination = query.paginate(page=page, per_page=per_page, error_out=False)
 
-    # Получаем ID избранных товаров для текущего пользователя
     favorite_product_ids = []
     
     if current_user.is_authenticated:
-        # Избранное
         favorites = Favorite.query.filter_by(user_id=current_user.id).all()
         favorite_product_ids = [favorite.product_id for favorite in favorites]
     
-    # Список категорий для фильтра
     categories = db.session.query(Product.category).distinct().all()
     categories = [cat[0] for cat in categories]
     
@@ -352,7 +348,6 @@ def product_detail(product_id):
         ).first()
         is_favorite = favorite is not None
     
-    # Похожие товары
     similar_products = Product.query\
         .filter(Product.category == product.category)\
         .filter(Product.id != product.id)\

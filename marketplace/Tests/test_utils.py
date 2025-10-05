@@ -1,4 +1,3 @@
-# test_utils.py
 import pytest
 from app import seller_required
 from flask import Flask

@@ -12,10 +12,9 @@ class User(UserMixin, db.Model):
     username = db.Column(db.String(64), unique=True, nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
     password_hash = db.Column(db.String(256), nullable=False)
-    role = db.Column(db.String(20), default='buyer')  # 'buyer' or 'seller'
+    role = db.Column(db.String(20), default='buyer')
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
-    # Relationships
     products = db.relationship('Product', backref='author', lazy='dynamic')
     favorites = db.relationship('Favorite', backref='user', lazy='dynamic', cascade='all, delete-orphan')
     actions = db.relationship('UserActionHistory', backref='user', lazy='dynamic', cascade='all, delete-orphan')
@@ -43,10 +42,8 @@ class Product(db.Model):
     image_url = db.Column(db.String(200))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
-    # Foreign Keys
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     
-    # Relationships
     favorites = db.relationship('Favorite', backref='product', lazy='dynamic', cascade='all, delete-orphan')
     actions = db.relationship('UserActionHistory', backref='product', lazy='dynamic', cascade='all, delete-orphan')
     
@@ -61,7 +58,6 @@ class Favorite(db.Model):
     product_id = db.Column(db.Integer, db.ForeignKey('products.id'), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
-    # Уникальный constraint - один пользователь не может добавить один товар в избранное дважды
     __table_args__ = (db.UniqueConstraint('user_id', 'product_id', name='unique_user_product'),)
     
     def __repr__(self):
@@ -73,7 +69,7 @@ class UserActionHistory(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     product_id = db.Column(db.Integer, db.ForeignKey('products.id'), nullable=False)
-    action_type = db.Column(db.String(20), nullable=False)  # 'view', 'add_to_favorite'
+    action_type = db.Column(db.String(20), nullable=False)
     timestamp = db.Column(db.DateTime, default=datetime.utcnow)
     
     def __repr__(self):

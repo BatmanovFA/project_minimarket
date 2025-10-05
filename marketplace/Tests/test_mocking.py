@@ -1,4 +1,3 @@
-# test_mocking.py
 import pytest
 from unittest.mock import Mock, patch, MagicMock
 from flask import url_for
